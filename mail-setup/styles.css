@@ -1546,6 +1546,9 @@ code {
 
 .checklist code {
   color: #fff;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .footer {
