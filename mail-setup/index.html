@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thunderbird 邮箱配置教程 — ATSiege</title>
+  <meta name="description" content="按照清晰的分步流程，在 Thunderbird 中配置 ATSiege 邮箱收件、Amazon SES SMTP 发件服务器与 ATSiege 发件身份。">
+  <meta name="theme-color" content="#f6f5f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191918" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://atsiege.com/mail-setup/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23213183'/%3E%3Cpath d='M17 45 29 17h7l12 28h-8l-2-6H26l-2 6Zm12-13h7l-3.5-9Z' fill='%23fff'/%3E%3C/svg%3E">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="ATSiege">
+  <meta property="og:title" content="Thunderbird 邮箱配置教程 — ATSiege">
+  <meta property="og:description" content="从添加主邮箱，到配置 Amazon SES SMTP 和 ATSiege 发件身份，一步一步完成 Thunderbird 设置。">
+  <meta property="og:url" content="https://atsiege.com/mail-setup/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thunderbird 邮箱配置教程 — ATSiege">
+  <meta name="twitter:description" content="清晰完成 ATSiege 邮箱的 Thunderbird 收发配置。">
+
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('atsiege-mail-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#guide">跳到配置教程</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="返回 ATSiege 首页">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>ATSiege</span>
+      </a>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="page-name">Mail Setup</span>
+
+      <button class="ai-help-trigger" id="ai-help-trigger" type="button" aria-haspopup="dialog" aria-controls="ai-help-dialog">
+        <span aria-hidden="true">✦</span>
+        <span>AI 帮助</span>
+      </button>
+
+      <div class="theme-control" role="group" aria-label="页面主题">
+        <button type="button" data-theme-value="system" aria-pressed="true">自动</button>
+        <button type="button" data-theme-value="light" aria-pressed="false">浅色</button>
+        <button type="button" data-theme-value="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="ai-dialog" id="ai-help-dialog" aria-labelledby="ai-dialog-title" aria-describedby="ai-dialog-description">
+    <div class="ai-dialog-inner">
+      <form method="dialog">
+        <button class="dialog-close" type="submit" value="cancel" aria-label="关闭 AI 帮助">×</button>
+      </form>
+
+      <span class="dialog-kicker">AI setup assistant</span>
+      <h2 id="ai-dialog-title">让 AI 按你的客户端逐步指导</h2>
+      <p id="ai-dialog-description">复制下面的提示词，发送给你信任的 AI 助手。它会先了解你的设备和邮件客户端，再给出对应操作步骤。</p>
+
+      <div class="ai-prompt" id="ai-prompt-text">请指导我在当前使用的邮件客户端中配置 ATSiege 邮箱。架构是：收件由 Cloudflare Email Routing 转发到我的主邮箱，因此不需要为 @atsiege.com 配置 IMAP；发件使用 Amazon SES SMTP，服务器 email-smtp.us-east-1.amazonaws.com，端口 2587，STARTTLS，验证方式为普通密码。如果 2587 确实不可用，备用为端口 2465 + SSL/TLS。我已经从管理员处获得 ATSiege 地址、SMTP Username 和 SMTP Password。请先询问我的操作系统、邮件客户端和主邮箱类型，再逐步指导我：添加主邮箱、添加该 SMTP 服务器、创建 ATSiege 发件身份并测试收发。请提醒我不要在聊天中发送真实密码、授权码或完整 SMTP 凭据。</div>
+
+      <aside class="ai-safety-note">
+        <span aria-hidden="true">!</span>
+        <p><strong>保护你的凭据</strong>：AI 只需要知道凭据类型，不需要知道真实内容。任何密码、授权码和完整 SMTP 凭据都应只填写在邮件客户端中。</p>
+      </aside>
+
+      <div class="dialog-actions">
+        <button class="copy-prompt" id="copy-prompt" type="button">
+          <span class="copy-icon" aria-hidden="true">⧉</span>
+          <span class="copy-label">复制提示词</span>
+        </button>
+        <span class="copy-status" id="copy-status" aria-live="polite"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-decoration" aria-hidden="true">
+        <span class="sticker sticker-mail">@</span>
+        <span class="sticker sticker-route">→</span>
+        <span class="hero-dot hero-dot-one"></span>
+        <span class="hero-dot hero-dot-two"></span>
+        <span class="hero-dot hero-dot-three"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="/">ATSiege</a>
+          <span aria-hidden="true">/</span>
+          <span>邮箱配置</span>
+        </nav>
+
+        <div class="hero-copy">
+          <span class="hero-badge">Thunderbird · 7 个步骤</span>
+          <h1 id="hero-title">把 ATSiege 邮箱<br>装进 Thunderbird。</h1>
+          <p>收件交给你熟悉的主邮箱，发件使用 Amazon SES。按照这份教程配置一次，以后就能直接以 <code>yourname@atsiege.com</code> 身份收发邮件。</p>
+        </div>
+
+        <div class="mail-flows" aria-label="ATSiege 邮箱收发流程">
+          <article class="flow-card">
+            <div class="flow-heading">
+              <span class="flow-icon flow-icon-in" aria-hidden="true">↓</span>
+              <div>
+                <span class="flow-label">Incoming</span>
+                <h2>收件</h2>
+              </div>
+            </div>
+            <ol class="flow-steps">
+              <li>ATSiege 邮箱</li>
+              <li>Cloudflare Email Routing</li>
+              <li>QQ / Gmail / Fastmail</li>
+              <li>Thunderbird</li>
+            </ol>
+          </article>
+
+          <article class="flow-card">
+            <div class="flow-heading">
+              <span class="flow-icon flow-icon-out" aria-hidden="true">↑</span>
+              <div>
+                <span class="flow-label">Outgoing</span>
+                <h2>发件</h2>
+              </div>
+            </div>
+            <ol class="flow-steps">
+              <li>Thunderbird</li>
+              <li>Amazon SES SMTP</li>
+              <li>以 ATSiege 身份发送</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="principle-band" aria-label="核心配置原则">
+      <div class="container principle-inner">
+        <span class="principle-symbol" aria-hidden="true">✓</span>
+        <div>
+          <strong>无需为 <code>@atsiege.com</code> 配置 IMAP。</strong>
+          <p>正确结构是：添加真实收件邮箱 + 添加 Amazon SES SMTP + 在主邮箱下添加 ATSiege 发件身份。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container guide-layout">
+      <aside class="guide-nav" aria-label="教程目录">
+        <p class="guide-nav-title">本页内容</p>
+        <ol>
+          <li><a href="#step-1"><span>01</span>下载安装</a></li>
+          <li><a href="#step-2"><span>02</span>系统代理</a></li>
+          <li><a href="#step-3"><span>03</span>添加主邮箱</a></li>
+          <li><a href="#step-4"><span>04</span>发件服务器</a></li>
+          <li><a href="#step-5"><span>05</span>发件身份</a></li>
+          <li><a href="#step-6"><span>06</span>发送邮件</a></li>
+          <li><a href="#step-7"><span>07</span>首次密码</a></li>
+        </ol>
+        <div class="guide-nav-secondary">
+          <a href="#quick-reference">参数速查</a>
+          <a href="#faq">常见问题</a>
+          <a href="#final-check">完成检查</a>
+        </div>
+      </aside>
+
+      <article class="guide-content" id="guide">
+        <section class="preflight" aria-labelledby="preflight-title">
+          <div class="section-kicker">Before you begin</div>
+          <h2 id="preflight-title">开始前，准备好这些信息</h2>
+          <div class="preflight-grid">
+            <div class="prep-card">
+              <span class="prep-number">A</span>
+              <h3>你的主邮箱</h3>
+              <p>QQ、Gmail、Fastmail 或其他实际用于收件的邮箱，以及它的客户端密码或授权码。</p>
+            </div>
+            <div class="prep-card">
+              <span class="prep-number">B</span>
+              <h3>SMTP Username</h3>
+              <p>由 ATSiege 管理员单独提供的 Amazon SES SMTP Username。</p>
+            </div>
+            <div class="prep-card">
+              <span class="prep-number">C</span>
+              <h3>SMTP Password</h3>
+              <p>与 SMTP Username 配套的专用密码，第一次真正发送邮件时使用。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-1" aria-labelledby="step-1-title">
+          <div class="step-header">
+            <span class="step-number">01</span>
+            <div>
+              <span class="section-kicker">Install</span>
+              <h2 id="step-1-title">下载安装 Thunderbird</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <p>前往 Thunderbird 官方网站下载并安装最新版客户端，安装完成后启动 Thunderbird。</p>
+            <a class="primary-link" href="https://www.thunderbird.net/" target="_blank" rel="noopener noreferrer">
+              前往 Thunderbird 官方网站 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-2" aria-labelledby="step-2-title">
+          <div class="step-header">
+            <span class="step-number">02</span>
+            <div>
+              <span class="section-kicker">Network</span>
+              <h2 id="step-2-title">检查系统代理设置</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <p>如果电脑平时使用系统代理或代理软件，建议先检查 Thunderbird 的网络设置；不需要代理时可保持系统默认配置。</p>
+            <div class="path-box" aria-label="Thunderbird 网络设置路径">
+              <span>Thunderbird</span><i>→</i><span>设置</span><i>→</i><span>常规</span><i>→</i><span>网络设置</span><i>→</i><span>设置</span>
+            </div>
+            <div class="choice-row">
+              <span class="choice-check" aria-hidden="true">✓</span>
+              <div>
+                <strong>使用系统代理设置</strong>
+                <p>选择后保存即可。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-3" aria-labelledby="step-3-title">
+          <div class="step-header">
+            <span class="step-number">03</span>
+            <div>
+              <span class="section-kicker">Incoming mail</span>
+              <h2 id="step-3-title">添加你真正使用的主邮箱</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <p>ATSiege 邮件会通过 Cloudflare 自动转发到你的主邮箱。下面以 QQ 邮箱为例；其他服务商请使用各自提供的 IMAP 配置。</p>
+
+            <h3>3.1 开启 QQ 邮箱第三方客户端访问</h3>
+            <p>登录 QQ 邮箱网页版，在账户设置中找到 <strong>POP3 / IMAP / SMTP</strong>，开启 <strong>IMAP / SMTP</strong>，完成安全验证并生成授权码。</p>
+            <aside class="callout callout-warning">
+              <span class="callout-icon" aria-hidden="true">!</span>
+              <div>
+                <strong>这里使用 QQ 邮箱授权码</strong>
+                <p>Thunderbird 中填写的不是 QQ 登录密码。授权码由 QQ 邮箱单独生成，请妥善保存。</p>
+              </div>
+            </aside>
+
+            <h3>3.2 在 Thunderbird 中添加 QQ 邮箱</h3>
+            <div class="path-box">
+              <span>添加账户</span><i>→</i><span>现有电子邮件账户</span>
+            </div>
+            <div class="field-list">
+              <div><span>姓名</span><strong>你希望收件人看到的姓名</strong></div>
+              <div><span>电子邮件地址</span><strong>你的 QQ 邮箱地址</strong></div>
+              <div><span>密码</span><strong>QQ 邮箱授权码</strong></div>
+            </div>
+            <p>Thunderbird 通常会自动识别服务器。需要手工配置时，使用以下参数：</p>
+            <div class="settings-card">
+              <div class="settings-card-head">
+                <span>QQ 邮箱 IMAP</span>
+                <span class="status-badge">收件</span>
+              </div>
+              <dl class="settings-list">
+                <div><dt>协议</dt><dd>IMAP</dd></div>
+                <div><dt>服务器</dt><dd><code>imap.qq.com</code></dd></div>
+                <div><dt>端口</dt><dd><code>993</code></dd></div>
+                <div><dt>连接安全</dt><dd>SSL/TLS</dd></div>
+                <div><dt>用户名</dt><dd>完整 QQ 邮箱地址</dd></div>
+                <div><dt>密码</dt><dd>QQ 邮箱授权码</dd></div>
+              </dl>
+            </div>
+            <p>QQ 自己的 SMTP 可以让 Thunderbird 自动配置。完成后，先确认可以正常看到 QQ 邮箱中的邮件。</p>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-4" aria-labelledby="step-4-title">
+          <div class="step-header">
+            <span class="step-number">04</span>
+            <div>
+              <span class="section-kicker">Outgoing server</span>
+              <h2 id="step-4-title">添加 ATSiege 发件服务器</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="path-box">
+              <span>Thunderbird</span><i>→</i><span>账户设置</span><i>→</i><span>发件服务器（SMTP）</span><i>→</i><span>添加</span>
+            </div>
+
+            <div class="settings-card settings-card-primary">
+              <div class="settings-card-head">
+                <span>Amazon SES ATSiege SMTP</span>
+                <span class="status-badge">发件</span>
+              </div>
+              <dl class="settings-list">
+                <div><dt>描述</dt><dd>Amazon SES ATSiege</dd></div>
+                <div><dt>服务器名称</dt><dd><code>email-smtp.us-east-1.amazonaws.com</code></dd></div>
+                <div><dt>端口</dt><dd><code>2587</code></dd></div>
+                <div><dt>连接安全</dt><dd>STARTTLS</dd></div>
+                <div><dt>验证方式</dt><dd>普通密码</dd></div>
+                <div><dt>用户名</dt><dd>管理员提供的 SMTP Username</dd></div>
+              </dl>
+            </div>
+
+            <aside class="callout callout-info">
+              <span class="callout-icon" aria-hidden="true">i</span>
+              <div>
+                <strong>SMTP Username 不是 ATSiege 邮箱地址</strong>
+                <p>它通常是一串 AWS 生成的字符串。配置页没有 SMTP 密码输入框也是正常现象，第一次真正发信时 Thunderbird 才会询问密码。</p>
+              </div>
+            </aside>
+            <p>填写完成后点击<strong>确定</strong>，保存发件服务器。</p>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-5" aria-labelledby="step-5-title">
+          <div class="step-header">
+            <span class="step-number">05</span>
+            <div>
+              <span class="section-kicker">Identity</span>
+              <h2 id="step-5-title">添加 ATSiege 发件身份</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <p>邮件实际存放在 QQ、Gmail 或 Fastmail 中，但 Thunderbird 还需要知道你可以用 ATSiege 地址发件。</p>
+            <div class="path-box">
+              <span>账户设置</span><i>→</i><span>选择主邮箱</span><i>→</i><span>管理标识 / 管理身份</span><i>→</i><span>添加</span>
+            </div>
+            <div class="identity-example">
+              <div class="identity-avatar" aria-hidden="true">A</div>
+              <div class="identity-fields">
+                <div><span>您的姓名</span><strong>你希望对方看到的名称</strong></div>
+                <div><span>电子邮件</span><strong><code>paocai@atsiege.com</code></strong></div>
+                <div><span>回复地址</span><strong>留空</strong></div>
+                <div><span>工作单位</span><strong>可留空</strong></div>
+                <div class="identity-server"><span>发件服务器</span><strong>Amazon SES ATSiege — email-smtp.us-east-1.amazonaws.com</strong></div>
+              </div>
+            </div>
+            <aside class="callout callout-success">
+              <span class="callout-icon" aria-hidden="true">✓</span>
+              <div>
+                <strong>最重要的是选对“发件服务器”</strong>
+                <p>务必选择刚刚添加的 <strong>Amazon SES ATSiege</strong>，然后保存身份。</p>
+              </div>
+            </aside>
+
+            <h3>一个人有多个 ATSiege 地址</h3>
+            <p>可以在“管理标识”中为每个地址分别添加身份，并让它们共用同一个 Amazon SES ATSiege 发件服务器。</p>
+            <div class="address-chips" aria-label="多个 ATSiege 地址示例">
+              <span>name@atsiege.com</span>
+              <span>admin@atsiege.com</span>
+              <span>no-reply@atsiege.com</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-6" aria-labelledby="step-6-title">
+          <div class="step-header">
+            <span class="step-number">06</span>
+            <div>
+              <span class="section-kicker">Compose</span>
+              <h2 id="step-6-title">使用 ATSiege 地址发送邮件</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <div class="path-box">
+              <span>写邮件</span><i>→</i><span>发件人 From</span><i>→</i><span>选择 ATSiege 身份</span>
+            </div>
+            <div class="compose-preview" aria-label="Thunderbird 发件人选择示意">
+              <div class="compose-toolbar">
+                <span></span><span></span><span></span>
+                <strong>新消息</strong>
+              </div>
+              <div class="compose-row">
+                <span>发件人</span>
+                <strong>你的名字 &lt;name@atsiege.com&gt;</strong>
+                <span aria-hidden="true">⌄</span>
+              </div>
+              <div class="compose-row compose-row-muted"><span>收件人</span><em>recipient@example.com</em></div>
+              <div class="compose-row compose-row-muted"><span>主题</span><em>输入邮件主题</em></div>
+            </div>
+            <p>选择 ATSiege 身份后，正常填写收件人、主题、正文与附件，再点击发送。</p>
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-7" aria-labelledby="step-7-title">
+          <div class="step-header">
+            <span class="step-number">07</span>
+            <div>
+              <span class="section-kicker">First send</span>
+              <h2 id="step-7-title">第一次发信时输入 SMTP 密码</h2>
+            </div>
+          </div>
+          <div class="step-body">
+            <p>第一次使用 Amazon SES 发件服务器时，Thunderbird 会弹出密码窗口。此时填写管理员与 SMTP Username 一起提供的 <strong>Amazon SES SMTP Password</strong>。</p>
+            <div class="credential-compare">
+              <div class="credential-correct">
+                <span aria-hidden="true">✓</span>
+                <div><small>应该填写</small><strong>Amazon SES SMTP Password</strong></div>
+              </div>
+              <div class="credential-wrong">
+                <span aria-hidden="true">×</span>
+                <div><small>不是这些</small><p>QQ 邮箱授权码<br>AWS 登录密码<br>“ATSiege 邮箱密码”</p></div>
+              </div>
+            </div>
+            <p>建议勾选<strong>使用密码管理器保存密码</strong>或<strong>记住此密码</strong>，以后发信就无需重复输入。</p>
+          </div>
+        </section>
+
+        <section class="daily-use" aria-labelledby="daily-use-title">
+          <div class="section-kicker">Daily use</div>
+          <h2 id="daily-use-title">配置完成后，日常怎么用？</h2>
+          <div class="daily-grid">
+            <article>
+              <span class="daily-icon" aria-hidden="true">↓</span>
+              <h3>收邮件</h3>
+              <p>邮件从 ATSiege 地址经 Cloudflare 自动转发到你的主邮箱，然后出现在 Thunderbird 中，不需要额外操作。</p>
+            </article>
+            <article>
+              <span class="daily-icon" aria-hidden="true">↑</span>
+              <h3>回复或发邮件</h3>
+              <p>在 Thunderbird 写信窗口的“发件人”下拉菜单中，选择正确的 ATSiege 身份。</p>
+            </article>
+          </div>
+          <aside class="webmail-warning">
+            <div class="webmail-warning-title">
+              <span aria-hidden="true">!</span>
+              <strong>不要直接在原邮箱网页中回复</strong>
+            </div>
+            <p>在 QQ、Gmail 或其他原邮箱网页版直接回复转发邮件，通常会暴露原始邮箱地址，例如 <code>123456@qq.com</code>。需要以 ATSiege 地址发信或回复时，请使用已配置好的 Thunderbird，并选择正确身份。</p>
+          </aside>
+        </section>
+
+        <section class="quick-reference" id="quick-reference" aria-labelledby="quick-reference-title">
+          <div class="section-kicker">Quick reference</div>
+          <h2 id="quick-reference-title">配置参数速查</h2>
+          <div class="reference-grid">
+            <article class="reference-card reference-primary">
+              <div class="reference-title">
+                <span>SMTP</span>
+                <h3>ATSiege 发件</h3>
+              </div>
+              <dl>
+                <div><dt>服务器</dt><dd><code>email-smtp.us-east-1.amazonaws.com</code></dd></div>
+                <div><dt>端口</dt><dd><code>2587</code></dd></div>
+                <div><dt>连接安全</dt><dd>STARTTLS</dd></div>
+                <div><dt>验证方式</dt><dd>普通密码</dd></div>
+                <div><dt>用户名</dt><dd>管理员提供的 SMTP Username</dd></div>
+                <div><dt>密码</dt><dd>管理员提供的 SMTP Password</dd></div>
+              </dl>
+            </article>
+            <article class="reference-card">
+              <div class="reference-title">
+                <span>IMAP</span>
+                <h3>QQ 邮箱收件</h3>
+              </div>
+              <dl>
+                <div><dt>服务器</dt><dd><code>imap.qq.com</code></dd></div>
+                <div><dt>端口</dt><dd><code>993</code></dd></div>
+                <div><dt>连接安全</dt><dd>SSL/TLS</dd></div>
+                <div><dt>用户名</dt><dd>完整 QQ 邮箱地址</dd></div>
+                <div><dt>密码</dt><dd>QQ 邮箱授权码</dd></div>
+              </dl>
+            </article>
+          </div>
+        </section>
+
+        <section class="faq" id="faq" aria-labelledby="faq-title">
+          <div class="section-kicker">Troubleshooting</div>
+          <h2 id="faq-title">常见问题</h2>
+          <div class="faq-list">
+            <details>
+              <summary>添加 ATSiege 邮箱时为什么要求填写 IMAP？<span aria-hidden="true">＋</span></summary>
+              <div class="faq-answer">
+                <p>不要把 <code>xxx@atsiege.com</code> 当作新的完整邮箱账户添加。ATSiege 没有自己的 IMAP 服务器。</p>
+                <p>正确方法是：先添加真实收件邮箱，再添加 Amazon SES SMTP，最后在“管理标识”中添加 ATSiege 身份。</p>
+              </div>
+            </details>
+            <details>
+              <summary>为什么添加 SMTP 时没有地方填写密码？<span aria-hidden="true">＋</span></summary>
+              <div class="faq-answer"><p>这是正常现象。Thunderbird 会在第一次真正使用该 SMTP Server 发信时询问密码，届时填写管理员提供的 SMTP Password 并选择保存。</p></div>
+            </details>
+            <details>
+              <summary>为什么 SMTP Username 看起来不像邮箱地址？<span aria-hidden="true">＋</span></summary>
+              <div class="faq-answer"><p>Amazon SES SMTP Username 是 AWS 自动生成的 SMTP 凭据标识，不需要与 <code>name@atsiege.com</code> 相同。允许使用哪些发件地址由服务器端权限决定。</p></div>
+            </details>
+            <details>
+              <summary>端口 2587 无法连接怎么办？<span aria-hidden="true">＋</span></summary>
+              <div class="faq-answer">
+                <p>先确认服务器、端口和 STARTTLS 没有填错。如果所在网络无法正常使用 2587，请联系管理员进一步排查。</p>
+                <div class="fallback-config"><span>备用配置</span><strong>端口 <code>2465</code> · SSL/TLS</strong></div>
+                <p>不要自行更换 SMTP 服务商或修改其他账户参数。</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="final-check" id="final-check" aria-labelledby="final-check-title">
+          <div class="final-check-copy">
+            <span class="section-kicker">Ready to go</span>
+            <h2 id="final-check-title">最后做一次收发检查</h2>
+            <p>五项全部正常，就完成了 ATSiege 邮箱配置。</p>
+          </div>
+          <ol class="checklist">
+            <li><span>1</span>从 ATSiege 地址向自己的另一个邮箱发送测试邮件</li>
+            <li><span>2</span>确认测试邮件正常收到</li>
+            <li><span>3</span>确认收件人看到正确的 <code>@atsiege.com</code> 发件地址</li>
+            <li><span>4</span>回复一封测试邮件</li>
+            <li><span>5</span>确认回复仍从正确的 ATSiege 地址发出</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="footer-brand" href="/">ATSiege</a>
+        <p>Independent community project · Mail setup guide</p>
+      </div>
+      <a class="back-home" href="/">返回 ATSiege 首页 <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+
+  <script src="theme.js" defer></script>
+</body>
+</html>

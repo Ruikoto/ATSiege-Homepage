@@ -12,6 +12,11 @@ python -m http.server 8080
 
 然后访问 `http://localhost:8080/`。
 
+## 页面
+
+- `/`：ATSiege 视频内容归档主页
+- `/mail-setup/`：Thunderbird 邮箱客户端配置教程
+
 ## 部署到 Cloudflare Pages
 
 1. 在 Cloudflare Dashboard 中创建 Pages 项目并连接此仓库。
