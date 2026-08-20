@@ -1533,7 +1533,7 @@ code {
   border-bottom: 0;
 }
 
-.checklist li > span {
+.checklist-number {
   display: grid;
   place-items: center;
   width: 30px;
@@ -1542,6 +1542,10 @@ code {
   background: rgba(255, 255, 255, 0.13);
   font-family: var(--mono);
   font-size: 11px;
+}
+
+.checklist-text {
+  min-width: 0;
 }
 
 .checklist code {

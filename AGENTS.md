@@ -65,7 +65,9 @@ Important invariants:
 - Use system font stacks and code-native shapes; avoid unnecessary image assets.
 - External links open in a new tab with `rel="noopener noreferrer"`.
 - Copy actions must use the Clipboard API with a graceful fallback and visible success/failure feedback.
+- Every `.checklist li` must have exactly two direct grid children: `.checklist-number` and one `.checklist-text` wrapper containing the complete sentence. Direct text and inline elements become separate anonymous grid items and can fall into the number column.
 - The global `code` rule allows long SMTP hostnames to wrap. Short domains inside `.checklist` deliberately override that behavior with `white-space: nowrap`; retain this override so `@atsiege.com` is not split character by character.
+- CSS and JavaScript are cached for one day by `_headers`. When changing a deployed asset, bump its query-string version in the consuming HTML so returning visitors do not keep stale behavior or styling.
 - Mobile layouts must not introduce horizontal overflow at 320px and above.
 
 ## Verification
