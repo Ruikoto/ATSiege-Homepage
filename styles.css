@@ -32,7 +32,7 @@ html {
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
@@ -142,14 +142,17 @@ a {
 .wordmark-mark {
   display: grid;
   place-items: center;
-  width: 30px;
+  width: 38px;
   aspect-ratio: 1;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--display);
-  font-size: 17px;
-  line-height: 1;
-  transform: skew(-7deg);
+  overflow: hidden;
+}
+
+.wordmark-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.2);
 }
 
 .site-nav {
@@ -457,11 +460,6 @@ a {
   color: var(--accent);
 }
 
-.about {
-  background: var(--bg);
-}
-
-.about-layout,
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.75fr);
@@ -478,8 +476,6 @@ a {
   text-transform: uppercase;
 }
 
-.about h2,
-.content-heading h2,
 .archive-statement h2,
 .contact h2 {
   margin: 0;
@@ -496,119 +492,32 @@ h2 em {
   font-weight: 400;
 }
 
-.about-copy {
-  padding-top: 50px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.about-copy p {
-  margin: 0 0 28px;
-}
-
-.about-copy .lead {
-  color: var(--ink);
-  font-size: clamp(19px, 1.65vw, 25px);
-  line-height: 1.65;
-}
-
-.archive-note {
-  display: flex;
-  gap: 18px;
-  margin-top: 56px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.018);
-}
-
-.archive-note-mark {
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 20px;
-}
-
-.archive-note .mono {
-  color: var(--accent);
-}
-
-.archive-note p {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.content {
-  border-top: 1px solid var(--line);
-}
-
-.content-heading {
-  display: grid;
-  grid-template-columns: 1fr minmax(280px, 0.42fr);
-  gap: 64px;
-  align-items: end;
-  margin-bottom: 72px;
-}
-
-.content-heading p {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.85;
-}
-
-.content-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.content-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 430px;
-  padding: 24px 26px 28px;
-  border-right: 1px solid var(--line-strong);
-  transition: background-color 260ms ease, transform 260ms ease;
-}
-
-.content-card:first-child {
-  border-left: 1px solid var(--line-strong);
-}
-
-.content-card:hover {
+.brand-archive {
+  position: relative;
   z-index: 1;
-  background: var(--accent-soft);
-  transform: translateY(-7px);
+  width: 100%;
+  overflow: hidden;
+  border-block: 1px solid var(--line-strong);
+  background: #d9d4bc;
 }
 
-.card-top {
+.brand-archive picture,
+.brand-archive img {
+  display: block;
+  width: 100%;
+}
+
+.brand-archive img {
+  height: auto;
+}
+
+.brand-archive-meta {
+  position: absolute;
+  inset: auto 24px 18px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  color: var(--muted);
-}
-
-.card-symbol {
-  color: var(--accent);
-  font-size: 18px;
-}
-
-.content-card h3 {
-  margin: auto 0 30px;
-  font-family: var(--display);
-  font-size: clamp(34px, 3vw, 52px);
-  font-weight: 650;
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-}
-
-.content-card p {
-  min-height: 52px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
 }
 
 .archive {
@@ -776,6 +685,109 @@ h2 em {
   letter-spacing: 0.05em;
 }
 
+.wiki-cta {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(170px, 0.42fr) minmax(0, 1fr) auto;
+  gap: 36px;
+  align-items: center;
+  min-height: 250px;
+  margin-top: 16px;
+  padding: clamp(28px, 4vw, 56px);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 260ms ease, color 260ms ease, transform 260ms ease, box-shadow 260ms ease;
+}
+
+.wiki-cta::before {
+  content: "WIKI";
+  position: absolute;
+  right: 8%;
+  bottom: -0.18em;
+  color: rgba(240, 241, 232, 0.035);
+  font-family: var(--display);
+  font-size: clamp(120px, 19vw, 280px);
+  font-weight: 800;
+  line-height: 0.75;
+  letter-spacing: -0.08em;
+  pointer-events: none;
+}
+
+.wiki-cta:hover {
+  background: var(--accent);
+  color: var(--ink-dark);
+  transform: translateY(-7px);
+  box-shadow: 0 28px 50px rgba(17, 18, 15, 0.18);
+}
+
+.wiki-meta {
+  align-self: start;
+  color: var(--accent);
+  transition: color 260ms ease;
+}
+
+.wiki-cta:hover .wiki-meta {
+  color: #505615;
+}
+
+.wiki-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wiki-kicker {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: color 260ms ease;
+}
+
+.wiki-cta:hover .wiki-kicker {
+  color: #505615;
+}
+
+.wiki-copy strong {
+  font-family: var(--display);
+  font-size: clamp(40px, 5.2vw, 76px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+
+.wiki-copy > span:last-child {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  transition: color 260ms ease;
+}
+
+.wiki-cta:hover .wiki-copy > span:last-child {
+  color: #505615;
+}
+
+.wiki-arrow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 8vw, 112px);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: clamp(30px, 4vw, 56px);
+  line-height: 1;
+  transition: transform 260ms ease;
+}
+
+.wiki-cta:hover .wiki-arrow {
+  transform: rotate(45deg);
+}
+
 .contact {
   background: var(--bg);
 }
@@ -891,17 +903,8 @@ h2 em {
   transform: translateY(0);
 }
 
-.content-card:nth-child(2),
 .platform-card:nth-child(2) {
   transition-delay: 70ms;
-}
-
-.content-card:nth-child(3) {
-  transition-delay: 140ms;
-}
-
-.content-card:nth-child(4) {
-  transition-delay: 210ms;
 }
 
 @keyframes hero-in {
@@ -940,18 +943,6 @@ h2 em {
   .hero-lower {
     grid-template-columns: 1fr;
     align-items: start;
-  }
-
-  .content-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .content-card:nth-child(2) {
-    border-right: 1px solid var(--line-strong);
-  }
-
-  .content-card:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line-strong);
   }
 
   .archive-translation {
@@ -1060,51 +1051,18 @@ h2 em {
     margin-bottom: 64px;
   }
 
-  .about-layout,
   .contact-layout,
-  .content-heading {
+  .wiki-cta {
     grid-template-columns: 1fr;
     gap: 44px;
   }
 
-  .about h2,
-  .content-heading h2,
   .contact h2 {
     font-size: clamp(46px, 14vw, 68px);
   }
 
-  .about-copy {
-    padding-top: 0;
-  }
-
-  .archive-note {
-    margin-top: 44px;
-    padding: 20px;
-  }
-
-  .content-heading {
-    align-items: start;
-    margin-bottom: 52px;
-  }
-
-  .content-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .content-card,
-  .content-card:first-child {
-    min-height: 330px;
-    border-right: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line-strong);
-    border-left: 1px solid var(--line-strong);
-  }
-
-  .content-card:last-child {
-    border-bottom: 0;
-  }
-
-  .content-card h3 {
-    font-size: 43px;
+  .brand-archive-meta {
+    display: none;
   }
 
   .archive-statement h2 {
@@ -1126,6 +1084,24 @@ h2 em {
 
   .platform-glyph {
     width: 52px;
+  }
+
+  .wiki-cta {
+    gap: 28px;
+    min-height: 410px;
+    padding: 28px 24px;
+  }
+
+  .wiki-meta {
+    align-self: auto;
+  }
+
+  .wiki-copy strong {
+    font-size: clamp(40px, 13vw, 60px);
+  }
+
+  .wiki-arrow {
+    width: 72px;
   }
 
   .email-link {

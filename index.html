@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="Rainbow Six Siege 中文原创视频频道归档。">
   <meta name="twitter:image" content="https://atsiege.com/og.png">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20260820-2">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -35,14 +35,15 @@
 
   <header class="site-header">
     <a class="wordmark" href="#top" aria-label="ATSiege 首页">
-      <span class="wordmark-mark" aria-hidden="true">A</span>
+      <span class="wordmark-mark" aria-hidden="true">
+        <img src="品牌资产/ATSiegeLOGO/LOGO-Alpha.png" width="1080" height="1080" alt="">
+      </span>
       <span>ATSiege</span>
     </a>
 
     <nav class="site-nav" aria-label="主要导航">
-      <a href="#about">关于</a>
-      <a href="#content">内容</a>
       <a href="#archive">归档</a>
+      <a href="#community">R6S Wiki</a>
       <a href="#contact">联系</a>
     </nav>
 
@@ -95,93 +96,27 @@
         <span class="mono">R6S / VIDEO</span>
       </div>
 
-      <a class="scroll-cue mono" href="#about">
+      <a class="scroll-cue mono" href="#brand-archive">
         <span>Scroll to explore</span>
         <span class="scroll-line" aria-hidden="true"></span>
       </a>
     </section>
 
-    <section class="about section-shell section-block" id="about" aria-labelledby="about-title">
-      <div class="section-label reveal">
-        <span class="mono">01</span>
-        <span>About ATSiege</span>
-      </div>
-
-      <div class="about-layout">
-        <div class="about-heading reveal">
-          <p class="overline">Independent Chinese video channel</p>
-          <h2 id="about-title">为热爱留下<br><em>可被重访的记录。</em></h2>
-        </div>
-
-        <div class="about-copy reveal">
-          <p class="lead">ATSiege 曾长期制作《彩虹六号：围攻》中文原创内容，从干员介绍与新手教学，到游戏知识与娱乐节目。</p>
-          <p>频道现已停止常规更新。已经发布的视频仍完整保留在 YouTube 与 bilibili，继续作为玩家可以查阅、回看与偶然重逢的内容 Archive。</p>
-
-          <div class="archive-note">
-            <span class="archive-note-mark" aria-hidden="true">+</span>
-            <div>
-              <span class="mono">STATUS NOTE / CURRENT</span>
-              <p>没有新的更新承诺，只有对既有内容的长期保留。</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="content section-shell section-block" id="content" aria-labelledby="content-title">
-      <div class="section-label reveal">
-        <span class="mono">02</span>
-        <span>What we made</span>
-      </div>
-
-      <div class="content-heading reveal">
-        <h2 id="content-title">四种内容，<br>同一个战场。</h2>
-        <p>从第一次进入行动，到熟悉每一处细节。这里是 ATSiege 曾经持续记录与分享的内容方向。</p>
-      </div>
-
-      <div class="content-grid">
-        <article class="content-card reveal">
-          <div class="card-top">
-            <span class="card-number mono">01 / 04</span>
-            <span class="card-symbol" aria-hidden="true">⌖</span>
-          </div>
-          <h3>Operator<br>Guides</h3>
-          <p>干员介绍、定位解析与上手指南。</p>
-        </article>
-
-        <article class="content-card reveal">
-          <div class="card-top">
-            <span class="card-number mono">02 / 04</span>
-            <span class="card-symbol" aria-hidden="true">＋</span>
-          </div>
-          <h3>Tutorials</h3>
-          <p>面向新玩家的游戏机制、思路与技巧内容。</p>
-        </article>
-
-        <article class="content-card reveal">
-          <div class="card-top">
-            <span class="card-number mono">03 / 04</span>
-            <span class="card-symbol" aria-hidden="true">◫</span>
-          </div>
-          <h3>Entertain&shy;ment</h3>
-          <p>游戏实况、“欢乐秀”及娱乐向原创节目。</p>
-        </article>
-
-        <article class="content-card reveal">
-          <div class="card-top">
-            <span class="card-number mono">04 / 04</span>
-            <span class="card-symbol" aria-hidden="true">◎</span>
-          </div>
-          <h3>Knowledge<br>&amp; Community</h3>
-          <p>与《彩虹六号：围攻》相关的知识和社区内容。</p>
-        </article>
+    <section class="brand-archive" id="brand-archive" aria-label="ATSiege 历史频道横幅">
+      <picture>
+        <source media="(max-width: 760px)" srcset="品牌资产/ChimeraBanner/B站手机封面.png">
+        <img src="品牌资产/ChimeraBanner/B站桌面封面.png" width="2048" height="320" alt="ATSiege 彩虹六号原创中文视频频道历史横幅" decoding="async">
+      </picture>
+      <div class="brand-archive-meta mono" aria-hidden="true">
+        <span>CHANNEL ART / CHIMERA</span>
+        <span>HISTORICAL ASSET / 2018</span>
       </div>
     </section>
 
     <section class="archive section-block" id="archive" aria-labelledby="archive-title">
       <div class="archive-inner section-shell">
         <div class="section-label section-label-light reveal">
-          <span class="mono">03</span>
+          <span class="mono">01</span>
           <span>The archive remains</span>
         </div>
 
@@ -222,12 +157,22 @@
             <span class="platform-action">浏览视频归档 <span aria-hidden="true">→</span></span>
           </a>
         </div>
+
+        <a class="wiki-cta reveal" id="community" href="https://r6s.huijiwiki.com/wiki/%E9%A6%96%E9%A1%B5" target="_blank" rel="noopener noreferrer" aria-label="访问由玩家社群维护的彩虹六号中文 Wiki（在新窗口打开）">
+          <span class="wiki-meta mono">COMMUNITY REFERENCE / EXTERNAL</span>
+          <span class="wiki-copy">
+            <span class="wiki-kicker">由玩家社群维护</span>
+            <strong>彩虹六号中文 Wiki</strong>
+            <span>前往 R6SWiki 查阅干员、地图、装备与游戏资料。</span>
+          </span>
+          <span class="wiki-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </section>
 
     <section class="contact section-shell section-block" id="contact" aria-labelledby="contact-title">
       <div class="section-label reveal">
-        <span class="mono">04</span>
+        <span class="mono">02</span>
         <span>Contact</span>
       </div>
 
